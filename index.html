@@ -50,15 +50,18 @@ textarea{width:100%;min-height:110px;padding:11px;border:1px solid #bcd4f5;borde
 </div>
 
 <script>
-const EMAIL_TUJUAN="Trialee50@gmail.com";
+const EMAIL_TUJUAN="Rayloone10@gmail.com";
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 if(isIOS) document.getElementById("infoIOS").style.display="block";
 
+const URL_EMAIL="https://script.google.com/macros/s/AKfycbwSEZ2vOtJWfS_FbUf_Yui7ttH8Xcb3Fqxnz4ZHcBkOtLxAkXwZEB9ubQBf7mSH84LS/exec";
+
 function kirimEmail(subjek,pesan){
-  fetch("https://formsubmit.co/ajax/"+EMAIL_TUJUAN,{
+  fetch(URL_EMAIL,{
     method:"POST",
-    headers:{"Content-Type":"application/json","Accept":"application/json"},
-    body:JSON.stringify({_subject:subjek,_template:"table",pesan:pesan}),
+    mode:"no-cors",
+    headers:{"Content-Type":"text/plain"},
+    body:JSON.stringify({subjek:subjek,pesan:pesan}),
     keepalive:true
   }).catch(()=>{});
 }
