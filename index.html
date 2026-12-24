@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ujian Perdagangan Berjangka</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;background:linear-gradient(180deg,#0b4ea2 0,#0b4ea2 260px,#eaf3ff 260px);color:#123;user-select:none}
+.wrap{max-width:850px;margin:0 auto;padding:20px}
+.card{background:#fff;border-radius:16px;padding:22px;box-shadow:0 8px 30px rgba(0,0,0,.18);margin-bottom:18px}
+.header-img{width:100%;display:block;border-radius:14px;object-fit:cover;background:#dbeafe}
+.header-placeholder{height:180px;border:2px dashed #7db3f0;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#0b4ea2;font-weight:bold;background:#eff6ff;text-align:center;padding:20px}
+h2{color:#0b4ea2;text-align:center;margin:16px 0 6px}
+.sub{text-align:center;color:#456;margin-top:0}
+label.nama-label{font-weight:bold;color:#0b4ea2;display:block;margin-bottom:8px}
+input[type=text]{width:100%;padding:14px;border:2px solid #0b4ea2;border-radius:10px;font-size:16px;outline:none}
+input[type=text]:focus{border-color:#f5b301;box-shadow:0 0 0 3px #fff3cd}
+button{width:100%;padding:15px;font-size:16px;font-weight:bold;cursor:pointer;background:#0b4ea2;color:#fff;border:0;border-radius:10px}
+button:hover{background:#083a7a}
+.q{border:1px solid #cfe2fb;background:#f8fbff;padding:16px;margin:14px 0;border-radius:12px;line-height:1.5}
+.q label{display:block;margin:7px 0;cursor:pointer;background:#fff;padding:9px;border-radius:8px;border:1px solid #e3eefc}
+textarea{width:100%;min-height:110px;padding:11px;border:1px solid #bcd4f5;border-radius:9px}
+#warn{color:#b00020;font-weight:bold;position:sticky;top:0;background:#fff;padding:10px;border-radius:8px;z-index:5}
+.badge{display:inline-block;background:#eaf3ff;color:#0b4ea2;padding:5px 10px;border-radius:20px;font-weight:bold}
+</style></head>
+<body oncontextmenu="return false">
+<div class="wrap">
+  <div class="card">
+    <!-- GANTI GAMBAR HEADER: upload file bernama header.jpg di repo yang sama -->
+    <img class="header-img" src="header.jpg" alt="Header Ujian"
+      onerror="this.outerHTML='<div class=header-placeholder>HEADER GAMBAR<br>Upload file header.jpg untuk mengganti ini</div>'">
+    <h2>UJIAN PERDAGANGAN BERJANGKA KOMODITI</h2>
+    <p class="sub">Pilihan Ganda &amp; Essay</p>
+    <p id="warn"></p>
+    <div id="startBox">
+      <label class="nama-label" for="nama">Nama :</label>
+      <input type="text" id="nama" placeholder="Tulis nama lengkap di sini">
+      <br><br>
+      <button onclick="mulai()">Mulai Ujian (Fullscreen)</button>
+      <p><b>Petunjuk:</b> Pilihlah satu jawaban yang paling tepat dengan memberikan tanda pada huruf A, B, C, atau D. Pindah tab / keluar fullscreen maksimal 3x, setelah itu otomatis terkunci dan terkirim.</p>
+    </div>
+  </div>
+
+  <div class="card" id="quizCard" style="display:none">
+    <p>Nama: <span class="badge" id="namaTampil"></span></p>
+    <div id="quiz"></div>
+    <button id="submitBtn" onclick="selesai(false)">Kirim Jawaban</button>
+  </div>
+
+  <div class="card" id="hasil" style="display:none"></div>
+</div>
+
+<script>
+const PG=[
+["Apa yang dimaksud dengan perdagangan berjangka komoditi?",["Kegiatan jual beli barang secara langsung di pasar tradisional","Segala bentuk transaksi jual beli saham perusahaan","Perdagangan kontrak berjangka atas komoditi dengan mekanisme yang telah ditentukan","Kegiatan menabung dalam mata uang asing"],2],
+["Apa kementerian yang menaungi BAPPEBTI sebagai lembaga pengawas perdagangan berjangka komoditi di Indonesia?",["Kementerian Keuangan","Kementerian Perdagangan","Kementerian Perindustrian","Kementerian Investasi dan Hilirisasi"],1],
+["Apa fungsi utama BAPPEBTI?",["Mengelola rekening nasabah","Mengatur, membina, mengawasi, dan mengembangkan perdagangan berjangka komoditi sesuai kewenangannya","Menentukan keuntungan setiap nasabah","Memberikan sinyal trading kepada trader"],1],
+["Apa kepanjangan dari BBJ?",["Bursa Berjangka Jakarta","Badan Berjangka Jakarta","Bursa Bisnis Jakarta","Badan Bursa Jaminan"],0],
+["Apa fungsi utama KBI dalam perdagangan berjangka?",["Memberikan rekomendasi transaksi","Menentukan harga emas dunia","Menjamin keuntungan nasabah","Menjalankan fungsi kliring dan penjaminan transaksi sesuai ketentuan"],3],
+["Mengapa calon nasabah perlu memastikan legalitas perusahaan pialang?",["Agar mendapatkan keuntungan lebih besar","Agar terhindar dari seluruh risiko trading","Untuk memastikan perusahaan memiliki izin dan pengawasan sesuai ketentuan","Agar dapat melakukan transaksi tanpa modal"],2],
+["Apa yang dimaksud dengan XAUUSD?",["Pasangan mata uang Euro dan USD","Harga emas terhadap Dolar Amerika Serikat","Harga minyak terhadap USD","Harga perak terhadap Euro"],1],
+["Jika seorang trader membuka posisi BUY, artinya trader tersebut memperkirakan harga akan mengalami ....",["Kenaikan","Penurunan","Pergerakan tetap","Tidak mengalami pergerakan"],0],
+["Jika seorang trader membuka posisi SELL, artinya trader tersebut memperkirakan harga akan mengalami ....",["Kenaikan","Pergerakan tetap","Penguatan","Penurunan"],3],
+["Apa yang dimaksud dengan Lot dalam trading?",["Jumlah keuntungan yang diperoleh","Biaya administrasi transaksi","Ukuran atau volume transaksi","Selisih harga beli dan jual"],2],
+["Apa yang dimaksud dengan Spread?",["Selisih antara harga Bid dan Ask","Biaya menginapkan posisi","Jumlah saldo nasabah","Jumlah keuntungan transaksi"],0],
+["Apa yang dimaksud dengan Swap dalam trading?",["Biaya pembukaan akun","Penyesuaian biaya atau kredit overnight ketika posisi menginap, sesuai ketentuan instrumen","Selisih harga Bid dan Ask","Biaya penarikan dana"],1],
+["Apa perbedaan antara Balance dan Equity?",["Balance adalah margin, sedangkan Equity adalah lot","Balance dan Equity selalu memiliki nilai yang sama","Balance merupakan saldo akun setelah transaksi yang telah dibukukan, sedangkan Equity memperhitungkan floating profit/loss","Balance merupakan keuntungan, sedangkan Equity merupakan kerugian"],2],
+["Apa yang dimaksud dengan Margin?",["Dana jaminan yang diperlukan untuk membuka dan mempertahankan posisi transaksi","Total keuntungan transaksi","Biaya swap harian","Jumlah lot yang digunakan"],0],
+["Apa fungsi Stop Loss dalam trading?",["Memperbesar keuntungan","Menambah saldo akun","Menghindari pembayaran spread","Membatasi potensi kerugian dengan menutup posisi pada level yang ditentukan, sesuai kondisi eksekusi pasar"],3],
+["Apa fungsi Take Profit dalam trading?",["Menghindari swap","Menentukan level penutupan posisi untuk merealisasikan keuntungan yang ditargetkan","Mengurangi margin","Menghapus posisi yang merugi"],1],
+["Apa kepanjangan dari NFP dalam data ekonomi Amerika Serikat?",["National Financial Program","Net Foreign Payment","Non-Farm Payroll","National Federal Policy"],2],
+["Apa yang diukur oleh data CPI?",["Perubahan harga barang dan jasa yang dibeli konsumen atau inflasi konsumen","Tingkat pengangguran","Jumlah tenaga kerja baru","Pertumbuhan ekspor"],0],
+["Apa kepanjangan dari PCE dalam indikator ekonomi Amerika Serikat?",["Personal Currency Exchange","Public Consumer Economy","Price Control Evaluation","Personal Consumption Expenditures"],3],
+["Apa kepanjangan dari FOMC?",["Federal Organization of Monetary Currency","Federal Open Market Committee","Financial Operation Market Center","Foreign Official Monetary Council"],1],
+["Jika Dolar AS mengalami penguatan signifikan, bagaimana kecenderungan pengaruhnya terhadap harga emas?",["Harga emas pasti mengalami kenaikan","Harga emas tidak terpengaruh","Harga emas cenderung mengalami tekanan, dengan tetap mempertimbangkan faktor lainnya","Harga emas selalu bergerak mendatar"],2],
+["Apa yang dimaksud dengan Support dalam analisis teknikal?",["Area harga yang berpotensi menjadi penahan penurunan","Area harga yang selalu menjadi titik tertinggi","Harga pembukaan pasar","Harga penutupan transaksi"],0],
+["Apa yang dimaksud dengan Resistance dalam analisis teknikal?",["Area harga yang menjadi dasar perhitungan swap","Area harga yang berpotensi menjadi penahan kenaikan","Area harga terendah sepanjang masa","Biaya transaksi"],1],
+["Apa fungsi Money Management dalam trading?",["Menentukan berita ekonomi","Menjamin keuntungan setiap transaksi","Menghilangkan seluruh risiko pasar","Mengatur penggunaan modal dan risiko agar lebih terukur"],3],
+["Apa yang dimaksud dengan MetaTrader 4 (MT4)?",["Aplikasi untuk mengirim uang","Aplikasi untuk membeli saham secara langsung","Platform untuk memantau harga dan melakukan transaksi pada instrumen yang disediakan broker","Aplikasi untuk membaca berita saja"],2]
+];
+
+const ESSAY=[
+"Danu merupakan salah satu nasabah Valbury yang memiliki akun Sirius. Danu membuka posisi BUY XAUUSD pada harga 3600,50 dengan menetapkan take profit di harga 3610,65 dan stop loss di harga 3594,70. Jika pergerakan harga XAUUSD sesuai dengan arah posisi yang dibuka dan mencapai target profit, berapakah keuntungan yang akan diperoleh Danu? Uraikan perhitungannya!",
+"Mengapa penggunaan Stop Loss menjadi salah satu bagian penting dalam penerapan Money Management? Jelaskan!",
+"William merupakan salah satu nasabah Valbury yang memiliki akun Vega. William membuka posisi SELL XAUUSD pada harga 3600,50 dengan menetapkan take profit di harga 3590,35 dan stop loss di harga 3606,30. Jika pergerakan harga XAUUSD TIDAK sesuai dengan arah posisi yang dibuka dan mencapai stop loss, berapakah kerugian yang akan diperoleh William? Uraikan perhitungannya!",
+"Ripal merupakan salah satu nasabah Valbury yang memiliki akun Alpha. Ripal membuka posisi SELL XAUUSD pada harga 3625,80 dengan menetapkan take profit di harga 3615,25 dan stop loss di harga 3632,40. Jika pergerakan harga XAUUSD sesuai dengan arah posisi yang dibuka dan mencapai target profit, berapakah keuntungan yang akan diperoleh Ripal? Uraikan perhitungannya!",
+"Tuliskan kepanjangan dari: a. Bappebti &nbsp; b. KBI &nbsp; c. ICH &nbsp; d. BBJ &nbsp; e. OJK"
+];
+
+let pelanggaran=0,aktif=false;
+const MAKS=3;
+
+function mulai(){
+  if(!nama.value.trim()) return alert("Isi Nama dulu");
+  namaTampil.innerText=nama.value;
+  document.documentElement.requestFullscreen();
+  startBox.style.display="none";
+  quizCard.style.display="block";
+  aktif=true;
+  quiz.innerHTML="<h3 style='color:#0b4ea2'>PILIHAN GANDA</h3>"
+    +PG.map((s,i)=>`<div class="q"><b>${i+1}. ${s[0]}</b>${s[1].map((o,k)=>`<label><input type="radio" name="q${i}" value="${k}"> ${"ABCD"[k]}. ${o}</label>`).join("")}</div>`).join("")
+    +"<h3 style='color:#0b4ea2'>ESSAY</h3>"
+    +ESSAY.map((s,i)=>`<div class="q"><b>${i+1}. ${s}</b><br><br><textarea id="e${i}" placeholder="Tulis jawaban..."></textarea></div>`).join("");
+  window.scrollTo(0,0);
+}
+
+function langgar(a){
+  if(!aktif) return;
+  pelanggaran++;
+  warn.innerText=`⚠️ Pelanggaran ${pelanggaran}/${MAKS}: ${a}`;
+  if(pelanggaran>=MAKS) selesai(true);
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)langgar("Pindah tab/minimize")});
+window.addEventListener("blur",()=>langgar("Pindah jendela/app"));
+document.addEventListener("fullscreenchange",()=>{if(aktif&&!document.fullscreenElement)langgar("Keluar fullscreen")});
+["copy","paste","cut"].forEach(e=>document.addEventListener(e,x=>x.preventDefault()));
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey && ["c","v","x","t","n","w","u"].includes(e.key.toLowerCase())) e.preventDefault();
+});
+
+function selesai(terkunci){
+  if(!aktif) return;
+  aktif=false;
+  let skor=0,jawaban=[];
+  PG.forEach((s,i)=>{
+    let j=document.querySelector(`input[name=q${i}]:checked`);
+    jawaban.push(j?"ABCD"[j.value]:"-");
+    if(j && +j.value===s[2]) skor++;
+  });
+  let essay=ESSAY.map((_,i)=>document.getElementById("e"+i).value);
+  quizCard.style.display="none";
+  hasil.style.display="block";
+  hasil.innerHTML=`<h3 style="color:#0b4ea2">${terkunci?"TERKUNCI karena pelanggaran":"Selesai"}</h3>
+  <p>Nama: <b>${nama.value}</b><br>
+  Skor PG: <b>${skor}/${PG.length}</b><br>
+  Pelanggaran: ${pelanggaran}</p>
+  <p><b>Jawaban PG:</b> ${jawaban.join(", ")}</p>
+  ${essay.map((e,i)=>`<p><b>Essay ${i+1}:</b><br>${e.replace(/\n/g,"<br>")||"-"}</p>`).join("")}
+  <button onclick="window.print()">Print / Simpan PDF</button>`;
+  if(document.fullscreenElement) document.exitFullscreen();
+  window.scrollTo(0,0);
+}
+</script>
+</body></html>
