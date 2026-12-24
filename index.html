@@ -13,9 +13,7 @@ h2{color:#0b4ea2;text-align:center;margin:16px 0 6px}
 .sub{text-align:center;color:#456;margin-top:0}
 label.nama-label{font-weight:bold;color:#0b4ea2;display:block;margin-bottom:8px}
 input[type=text]{width:100%;padding:14px;border:2px solid #0b4ea2;border-radius:10px;font-size:16px;outline:none}
-input[type=text]:focus{border-color:#f5b301;box-shadow:0 0 0 3px #fff3cd}
 button{width:100%;padding:15px;font-size:16px;font-weight:bold;cursor:pointer;background:#0b4ea2;color:#fff;border:0;border-radius:10px}
-button:hover{background:#083a7a}
 .q{border:1px solid #cfe2fb;background:#f8fbff;padding:16px;margin:14px 0;border-radius:12px;line-height:1.5}
 .q label{display:block;margin:7px 0;cursor:pointer;background:#fff;padding:9px;border-radius:8px;border:1px solid #e3eefc}
 textarea{width:100%;min-height:110px;padding:11px;border:1px solid #bcd4f5;border-radius:9px}
@@ -24,32 +22,39 @@ textarea{width:100%;min-height:110px;padding:11px;border:1px solid #bcd4f5;borde
 </style></head>
 <body oncontextmenu="return false">
 <div class="wrap">
-  <div class="card">
-    <!-- GANTI GAMBAR HEADER: upload file bernama header.jpg di repo yang sama -->
-    <img class="header-img" src="header.jpg" alt="Header Ujian"
-      onerror="this.outerHTML='<div class=header-placeholder>HEADER GAMBAR<br>Upload file header.jpg untuk mengganti ini</div>'">
-    <h2>UJIAN PERDAGANGAN BERJANGKA KOMODITI</h2>
-    <p class="sub">Pilihan Ganda &amp; Essay</p>
-    <p id="warn"></p>
-    <div id="startBox">
-      <label class="nama-label" for="nama">Nama :</label>
-      <input type="text" id="nama" placeholder="Tulis nama lengkap di sini">
-      <br><br>
-      <button onclick="mulai()">Mulai Ujian (Fullscreen)</button>
-      <p><b>Petunjuk:</b> Pilihlah satu jawaban yang paling tepat dengan memberikan tanda pada huruf A, B, C, atau D. Pindah tab / keluar fullscreen maksimal 3x, setelah itu otomatis terkunci dan terkirim.</p>
-    </div>
-  </div>
+<div class="card">
+<img class="header-img" src="header.jpg" alt="Header Ujian" onerror="this.outerHTML='<div class=header-placeholder>HEADER GAMBAR<br>Upload file header.jpg</div>'">
+<h2>UJIAN PERDAGANGAN BERJANGKA KOMODITI</h2>
+<p class="sub">Pilihan Ganda &amp; Essay</p>
+<p id="warn"></p>
+<div id="startBox">
+<label class="nama-label" for="nama">Nama :</label>
+<input type="text" id="nama" placeholder="Tulis nama lengkap di sini"><br><br>
+<button onclick="mulai()">Mulai Ujian (Fullscreen)</button>
+<p><b>Petunjuk:</b> Pilihlah satu jawaban yang paling tepat. Keluar fullscreen / pindah tab 1x langsung terkunci dan jawaban terkirim.</p>
+</div></div>
 
-  <div class="card" id="quizCard" style="display:none">
-    <p>Nama: <span class="badge" id="namaTampil"></span></p>
-    <div id="quiz"></div>
-    <button id="submitBtn" onclick="selesai(false)">Kirim Jawaban</button>
-  </div>
-
-  <div class="card" id="hasil" style="display:none"></div>
+<div class="card" id="quizCard" style="display:none">
+<p>Nama: <span class="badge" id="namaTampil"></span></p>
+<div id="quiz"></div>
+<button onclick="selesai(false)">Kirim Jawaban</button>
+</div>
+<div class="card" id="hasil" style="display:none"></div>
 </div>
 
 <script>
+// ===== GANTI EMAIL KAMU DI SINI =====
+const EMAIL_TUJUAN="Rayloone10@gmail.com";
+
+function kirimEmail(subjek,pesan){
+  fetch("https://formsubmit.co/ajax/"+EMAIL_TUJUAN,{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Accept":"application/json"},
+    body:JSON.stringify({_subject:subjek,_template:"table",pesan:pesan}),
+    keepalive:true
+  }).catch(()=>{});
+}
+
 const PG=[
 ["Apa yang dimaksud dengan perdagangan berjangka komoditi?",["Kegiatan jual beli barang secara langsung di pasar tradisional","Segala bentuk transaksi jual beli saham perusahaan","Perdagangan kontrak berjangka atas komoditi dengan mekanisme yang telah ditentukan","Kegiatan menabung dalam mata uang asing"],2],
 ["Apa kementerian yang menaungi BAPPEBTI sebagai lembaga pengawas perdagangan berjangka komoditi di Indonesia?",["Kementerian Keuangan","Kementerian Perdagangan","Kementerian Perindustrian","Kementerian Investasi dan Hilirisasi"],1],
@@ -77,25 +82,34 @@ const PG=[
 ["Apa fungsi Money Management dalam trading?",["Menentukan berita ekonomi","Menjamin keuntungan setiap transaksi","Menghilangkan seluruh risiko pasar","Mengatur penggunaan modal dan risiko agar lebih terukur"],3],
 ["Apa yang dimaksud dengan MetaTrader 4 (MT4)?",["Aplikasi untuk mengirim uang","Aplikasi untuk membeli saham secara langsung","Platform untuk memantau harga dan melakukan transaksi pada instrumen yang disediakan broker","Aplikasi untuk membaca berita saja"],2]
 ];
-
 const ESSAY=[
 "Danu merupakan salah satu nasabah Valbury yang memiliki akun Sirius. Danu membuka posisi BUY XAUUSD pada harga 3600,50 dengan menetapkan take profit di harga 3610,65 dan stop loss di harga 3594,70. Jika pergerakan harga XAUUSD sesuai dengan arah posisi yang dibuka dan mencapai target profit, berapakah keuntungan yang akan diperoleh Danu? Uraikan perhitungannya!",
 "Mengapa penggunaan Stop Loss menjadi salah satu bagian penting dalam penerapan Money Management? Jelaskan!",
-"William merupakan salah satu nasabah Valbury yang memiliki akun Vega. William membuka posisi SELL XAUUSD pada harga 3600,50 dengan menetapkan take profit di harga 3590,35 dan stop loss di harga 3606,30. Jika pergerakan harga XAUUSD TIDAK sesuai dengan arah posisi yang dibuka dan mencapai stop loss, berapakah kerugian yang akan diperoleh William? Uraikan perhitungannya!",
+"William merupakan salah satu nasabah Valbury yang memiliki akun Vega. William membuka posisi SELL XAUUSD pada harga 3600,50 dengan menetapkan take profit di harga 3590,35 dan stop loss di harga 3606,30. Jika pergerakan harga XAUUSD TIDAK sesuai dengan arah posisi yang dibuka dan mencapai stop loss, berapakah kerugian yang akan dialami William? Uraikan perhitungannya!",
 "Ripal merupakan salah satu nasabah Valbury yang memiliki akun Alpha. Ripal membuka posisi SELL XAUUSD pada harga 3625,80 dengan menetapkan take profit di harga 3615,25 dan stop loss di harga 3632,40. Jika pergerakan harga XAUUSD sesuai dengan arah posisi yang dibuka dan mencapai target profit, berapakah keuntungan yang akan diperoleh Ripal? Uraikan perhitungannya!",
-"Tuliskan kepanjangan dari: a. Bappebti &nbsp; b. KBI &nbsp; c. ICH &nbsp; d. BBJ &nbsp; e. OJK"
+"Tuliskan kepanjangan dari: a. Bappebti  b. KBI  c. ICH  d. BBJ  e. OJK"
 ];
 
 let pelanggaran=0,aktif=false;
-const MAKS=3;
+const MAKS=1;
 
-function mulai(){
+async function mulai(){
   if(!nama.value.trim()) return alert("Isi Nama dulu");
+  try{
+    const el=document.documentElement;
+    if(el.requestFullscreen) await el.requestFullscreen();
+    else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    else throw new Error("Browser tidak mendukung fullscreen");
+  }catch(err){
+    alert("Fullscreen gagal: "+err.message+"\nPakai Chrome di laptop/Android, jangan buka dari WA/IG.");
+    return;
+  }
   namaTampil.innerText=nama.value;
-  document.documentElement.requestFullscreen();
   startBox.style.display="none";
   quizCard.style.display="block";
   aktif=true;
+  kirimEmail("Peserta Masuk Ujian: "+nama.value,
+    "Nama: "+nama.value+"\nWaktu masuk: "+new Date().toLocaleString("id-ID"));
   quiz.innerHTML="<h3 style='color:#0b4ea2'>PILIHAN GANDA</h3>"
     +PG.map((s,i)=>`<div class="q"><b>${i+1}. ${s[0]}</b>${s[1].map((o,k)=>`<label><input type="radio" name="q${i}" value="${k}"> ${"ABCD"[k]}. ${o}</label>`).join("")}</div>`).join("")
     +"<h3 style='color:#0b4ea2'>ESSAY</h3>"
@@ -111,10 +125,13 @@ function langgar(a){
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden)langgar("Pindah tab/minimize")});
 window.addEventListener("blur",()=>langgar("Pindah jendela/app"));
+window.addEventListener("pagehide",()=>langgar("Keluar halaman"));
 document.addEventListener("fullscreenchange",()=>{if(aktif&&!document.fullscreenElement)langgar("Keluar fullscreen")});
+window.addEventListener("beforeunload",e=>{if(aktif){e.preventDefault();e.returnValue=""}});
 ["copy","paste","cut"].forEach(e=>document.addEventListener(e,x=>x.preventDefault()));
 document.addEventListener("keydown",e=>{
-  if(e.ctrlKey && ["c","v","x","t","n","w","u"].includes(e.key.toLowerCase())) e.preventDefault();
+  if(["Escape","F11"].includes(e.key)||e.altKey||e.metaKey) langgar("Tombol "+e.key);
+  if(e.ctrlKey&&["c","v","x","t","n","w","u"].includes(e.key.toLowerCase())) e.preventDefault();
 });
 
 function selesai(terkunci){
@@ -124,17 +141,22 @@ function selesai(terkunci){
   PG.forEach((s,i)=>{
     let j=document.querySelector(`input[name=q${i}]:checked`);
     jawaban.push(j?"ABCD"[j.value]:"-");
-    if(j && +j.value===s[2]) skor++;
+    if(j&&+j.value===s[2]) skor++;
   });
   let essay=ESSAY.map((_,i)=>document.getElementById("e"+i).value);
+
+  kirimEmail((terkunci?"TERKUNCI - ":"Jawaban Ujian - ")+nama.value,
+    "Nama: "+nama.value+
+    "\nSkor PG: "+skor+"/"+PG.length+
+    "\nPelanggaran: "+pelanggaran+
+    "\nWaktu selesai: "+new Date().toLocaleString("id-ID")+
+    "\n\nJawaban PG: "+jawaban.join(", ")+
+    "\n\n"+essay.map((e,i)=>"Essay "+(i+1)+":\n"+(e||"-")).join("\n\n"));
+
   quizCard.style.display="none";
   hasil.style.display="block";
-  hasil.innerHTML=`<h3 style="color:#0b4ea2">${terkunci?"TERKUNCI karena pelanggaran":"Selesai"}</h3>
-  <p>Nama: <b>${nama.value}</b><br>
-  Skor PG: <b>${skor}/${PG.length}</b><br>
-  Pelanggaran: ${pelanggaran}</p>
-  <p><b>Jawaban PG:</b> ${jawaban.join(", ")}</p>
-  ${essay.map((e,i)=>`<p><b>Essay ${i+1}:</b><br>${e.replace(/\n/g,"<br>")||"-"}</p>`).join("")}
+  hasil.innerHTML=`<h3 style="color:#0b4ea2">${terkunci?"TERKUNCI karena pelanggaran":"Selesai, jawaban terkirim"}</h3>
+  <p>Nama: <b>${nama.value}</b><br>Skor PG: <b>${skor}/${PG.length}</b><br>Pelanggaran: ${pelanggaran}</p>
   <button onclick="window.print()">Print / Simpan PDF</button>`;
   if(document.fullscreenElement) document.exitFullscreen();
   window.scrollTo(0,0);
