@@ -1,37 +1,44 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Ujian Perdagangan Berjangka</title>
 <style>
-*{box-sizing:border-box}
-body{font-family:Arial,sans-serif;margin:0;background:linear-gradient(180deg,#0b4ea2 0,#0b4ea2 260px,#eaf3ff 260px);color:#123;user-select:none}
-.wrap{max-width:850px;margin:0 auto;padding:20px}
-.card{background:#fff;border-radius:16px;padding:22px;box-shadow:0 8px 30px rgba(0,0,0,.18);margin-bottom:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,Arial,sans-serif;margin:0;min-height:100dvh;background:linear-gradient(180deg,#0b4ea2 0,#0b4ea2 260px,#eaf3ff 260px);color:#123;user-select:none;-webkit-user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:850px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 8px 30px rgba(0,0,0,.18);margin-bottom:16px}
 .header-img{width:100%;display:block;border-radius:14px;object-fit:cover;background:#dbeafe}
-.header-placeholder{height:180px;border:2px dashed #7db3f0;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#0b4ea2;font-weight:bold;background:#eff6ff;text-align:center;padding:20px}
-h2{color:#0b4ea2;text-align:center;margin:16px 0 6px}
+.header-placeholder{height:160px;border:2px dashed #7db3f0;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#0b4ea2;font-weight:bold;background:#eff6ff;text-align:center;padding:20px}
+h2{color:#0b4ea2;text-align:center;margin:16px 0 6px;font-size:21px}
 .sub{text-align:center;color:#456;margin-top:0}
 label.nama-label{font-weight:bold;color:#0b4ea2;display:block;margin-bottom:8px}
-input[type=text]{width:100%;padding:14px;border:2px solid #0b4ea2;border-radius:10px;font-size:16px;outline:none}
-button{width:100%;padding:15px;font-size:16px;font-weight:bold;cursor:pointer;background:#0b4ea2;color:#fff;border:0;border-radius:10px}
+input[type=text],textarea{font-size:16px}
+input[type=text]{width:100%;padding:14px;border:2px solid #0b4ea2;border-radius:10px;outline:none}
+button{width:100%;padding:15px;font-size:16px;font-weight:bold;cursor:pointer;background:#0b4ea2;color:#fff;border:0;border-radius:10px;touch-action:manipulation}
 .q{border:1px solid #cfe2fb;background:#f8fbff;padding:16px;margin:14px 0;border-radius:12px;line-height:1.5}
-.q label{display:block;margin:7px 0;cursor:pointer;background:#fff;padding:9px;border-radius:8px;border:1px solid #e3eefc}
-textarea{width:100%;min-height:110px;padding:11px;border:1px solid #bcd4f5;border-radius:9px}
+.q label{display:block;margin:7px 0;cursor:pointer;background:#fff;padding:12px;border-radius:8px;border:1px solid #e3eefc}
+.q input{width:20px;height:20px;vertical-align:middle}
+textarea{width:100%;min-height:110px;padding:11px;border:1px solid #bcd4f5;border-radius:9px;font-family:inherit}
 #warn{color:#b00020;font-weight:bold;position:sticky;top:0;background:#fff;padding:10px;border-radius:8px;z-index:5}
 .badge{display:inline-block;background:#eaf3ff;color:#0b4ea2;padding:5px 10px;border-radius:20px;font-weight:bold}
 </style></head>
 <body oncontextmenu="return false">
 <div class="wrap">
 <div class="card">
-<img class="header-img" src="header.webp" alt="Header Ujian" onerror="this.outerHTML='<div class=header-placeholder>HEADER GAMBAR<br>Upload file header.jpg</div>'">
+<img class="header-img" src="header.webp" alt="Header Ujian" onerror="this.outerHTML='<div class=header-placeholder>HEADER GAMBAR<br>Upload file header.webp</div>'">
 <h2>UJIAN PERDAGANGAN BERJANGKA KOMODITI</h2>
 <p class="sub">Pilihan Ganda &amp; Essay</p>
 <p id="warn"></p>
 <div id="startBox">
 <label class="nama-label" for="nama">Nama :</label>
-<input type="text" id="nama" placeholder="Tulis nama lengkap di sini"><br><br>
-<button onclick="mulai()">Mulai Ujian (Fullscreen)</button>
-<p><b>Petunjuk:</b> Pilihlah satu jawaban yang paling tepat. Keluar fullscreen / pindah tab 1x langsung terkunci dan jawaban terkirim.</p>
+<input type="text" id="nama" placeholder="Tulis nama lengkap di sini" autocomplete="name"><br><br>
+<button onclick="mulai()">Mulai Ujian</button>
+<p><b>Petunjuk:</b> Pilihlah satu jawaban yang paling tepat. Pindah app / pindah tab / keluar fullscreen 1x langsung terkunci dan jawaban terkirim.</p>
+<p id="infoIOS" style="display:none;color:#0b4ea2"><b>Pengguna iPhone:</b> jangan swipe keluar, jangan buka notifikasi, dan jangan kunci layar selama ujian.</p>
 </div></div>
 
 <div class="card" id="quizCard" style="display:none">
@@ -43,8 +50,9 @@ textarea{width:100%;min-height:110px;padding:11px;border:1px solid #bcd4f5;borde
 </div>
 
 <script>
-// ===== GANTI EMAIL KAMU DI SINI =====
 const EMAIL_TUJUAN="Trialee50@gmail.com";
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+if(isIOS) document.getElementById("infoIOS").style.display="block";
 
 function kirimEmail(subjek,pesan){
   fetch("https://formsubmit.co/ajax/"+EMAIL_TUJUAN,{
@@ -83,10 +91,10 @@ const PG=[
 ["Apa yang dimaksud dengan MetaTrader 4 (MT4)?",["Aplikasi untuk mengirim uang","Aplikasi untuk membeli saham secara langsung","Platform untuk memantau harga dan melakukan transaksi pada instrumen yang disediakan broker","Aplikasi untuk membaca berita saja"],2]
 ];
 const ESSAY=[
-"Danu merupakan salah satu nasabah Valbury yang memiliki akun Sirius. Danu membuka posisi BUY XAUUSD pada harga 3600,50 dengan menetapkan take profit di harga 3610,65 dan stop loss di harga 3594,70. Jika pergerakan harga XAUUSD sesuai dengan arah posisi yang dibuka dan mencapai target profit, berapakah keuntungan yang akan diperoleh Danu? Uraikan perhitungannya!",
+"Danu merupakan salah satu nasabah Valbury yang memiliki akun Sirius. Danu membuka posisi BUY XAUUSD 0,03 lot pada harga 3600,50 dengan menetapkan take profit di harga 3610,65 dan stop loss di harga 3594,70. Jika pergerakan harga XAUUSD sesuai dengan arah posisi yang dibuka dan mencapai target profit, berapakah keuntungan yang akan diperoleh Danu? Uraikan perhitungannya!",
 "Mengapa penggunaan Stop Loss menjadi salah satu bagian penting dalam penerapan Money Management? Jelaskan!",
-"William merupakan salah satu nasabah Valbury yang memiliki akun Vega. William membuka posisi SELL XAUUSD pada harga 3600,50 dengan menetapkan take profit di harga 3590,35 dan stop loss di harga 3606,30. Jika pergerakan harga XAUUSD TIDAK sesuai dengan arah posisi yang dibuka dan mencapai stop loss, berapakah kerugian yang akan dialami William? Uraikan perhitungannya!",
-"Ripal merupakan salah satu nasabah Valbury yang memiliki akun Alpha. Ripal membuka posisi SELL XAUUSD pada harga 3625,80 dengan menetapkan take profit di harga 3615,25 dan stop loss di harga 3632,40. Jika pergerakan harga XAUUSD sesuai dengan arah posisi yang dibuka dan mencapai target profit, berapakah keuntungan yang akan diperoleh Ripal? Uraikan perhitungannya!",
+"William merupakan salah satu nasabah Valbury yang memiliki akun Vega. William membuka posisi SELL XAUUSD 0,5 lot pada harga 3600,50 dengan menetapkan take profit di harga 3590,35 dan stop loss di harga 3606,30. Jika pergerakan harga XAUUSD TIDAK sesuai dengan arah posisi yang dibuka dan mencapai stop loss, berapakah kerugian yang akan dialami William? Uraikan perhitungannya!",
+"Ripal merupakan salah satu nasabah Valbury yang memiliki akun Alpha. Ripal membuka posisi SELL XAUUSD 0,01 lot pada harga 3625,80 dengan menetapkan take profit di harga 3615,25 dan stop loss di harga 3632,40. Jika pergerakan harga XAUUSD sesuai dengan arah posisi yang dibuka dan mencapai target profit, berapakah keuntungan yang akan diperoleh Ripal? Uraikan perhitungannya!",
 "Tuliskan kepanjangan dari: a. Bappebti  b. KBI  c. ICH  d. BBJ  e. OJK"
 ];
 
@@ -95,21 +103,24 @@ const MAKS=1;
 
 async function mulai(){
   if(!nama.value.trim()) return alert("Isi Nama dulu");
-  try{
-    const el=document.documentElement;
-    if(el.requestFullscreen) await el.requestFullscreen();
-    else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-    else throw new Error("Browser tidak mendukung fullscreen");
-  }catch(err){
-    alert("Fullscreen gagal: "+err.message+"\nPakai Chrome di laptop/Android, jangan buka dari WA/IG.");
-    return;
+  if(!isIOS){
+    try{
+      const el=document.documentElement;
+      if(el.requestFullscreen) await el.requestFullscreen();
+      else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else throw new Error("Browser tidak mendukung fullscreen");
+    }catch(err){
+      alert("Fullscreen gagal: "+err.message+"\nPakai Chrome, jangan buka dari WA/IG.");
+      return;
+    }
   }
   namaTampil.innerText=nama.value;
   startBox.style.display="none";
   quizCard.style.display="block";
   aktif=true;
   kirimEmail("Peserta Masuk Ujian: "+nama.value,
-    "Nama: "+nama.value+"\nWaktu masuk: "+new Date().toLocaleString("id-ID"));
+    "Nama: "+nama.value+"\nPerangkat: "+(isIOS?"iPhone/iPad":"Android/Laptop")+
+    "\nWaktu masuk: "+new Date().toLocaleString("id-ID"));
   quiz.innerHTML="<h3 style='color:#0b4ea2'>PILIHAN GANDA</h3>"
     +PG.map((s,i)=>`<div class="q"><b>${i+1}. ${s[0]}</b>${s[1].map((o,k)=>`<label><input type="radio" name="q${i}" value="${k}"> ${"ABCD"[k]}. ${o}</label>`).join("")}</div>`).join("")
     +"<h3 style='color:#0b4ea2'>ESSAY</h3>"
@@ -123,12 +134,16 @@ function langgar(a){
   warn.innerText=`⚠️ Pelanggaran ${pelanggaran}/${MAKS}: ${a}`;
   if(pelanggaran>=MAKS) selesai(true);
 }
-document.addEventListener("visibilitychange",()=>{if(document.hidden)langgar("Pindah tab/minimize")});
-window.addEventListener("blur",()=>langgar("Pindah jendela/app"));
+document.addEventListener("visibilitychange",()=>{if(document.hidden)langgar("Pindah app/tab")});
 window.addEventListener("pagehide",()=>langgar("Keluar halaman"));
-document.addEventListener("fullscreenchange",()=>{if(aktif&&!document.fullscreenElement)langgar("Keluar fullscreen")});
+if(!isIOS){
+  window.addEventListener("blur",()=>langgar("Pindah jendela/app"));
+  document.addEventListener("fullscreenchange",()=>{if(aktif&&!document.fullscreenElement)langgar("Keluar fullscreen")});
+}
 window.addEventListener("beforeunload",e=>{if(aktif){e.preventDefault();e.returnValue=""}});
-["copy","paste","cut"].forEach(e=>document.addEventListener(e,x=>x.preventDefault()));
+["copy","paste","cut"].forEach(ev=>document.addEventListener(ev,x=>{
+  if(!x.target.closest||!x.target.closest("textarea,input")) x.preventDefault();
+}));
 document.addEventListener("keydown",e=>{
   if(["Escape","F11"].includes(e.key)||e.altKey||e.metaKey) langgar("Tombol "+e.key);
   if(e.ctrlKey&&["c","v","x","t","n","w","u"].includes(e.key.toLowerCase())) e.preventDefault();
@@ -144,15 +159,14 @@ function selesai(terkunci){
     if(j&&+j.value===s[2]) skor++;
   });
   let essay=ESSAY.map((_,i)=>document.getElementById("e"+i).value);
-
   kirimEmail((terkunci?"TERKUNCI - ":"Jawaban Ujian - ")+nama.value,
     "Nama: "+nama.value+
+    "\nPerangkat: "+(isIOS?"iPhone/iPad":"Android/Laptop")+
     "\nSkor PG: "+skor+"/"+PG.length+
     "\nPelanggaran: "+pelanggaran+
     "\nWaktu selesai: "+new Date().toLocaleString("id-ID")+
     "\n\nJawaban PG: "+jawaban.join(", ")+
     "\n\n"+essay.map((e,i)=>"Essay "+(i+1)+":\n"+(e||"-")).join("\n\n"));
-
   quizCard.style.display="none";
   hasil.style.display="block";
   hasil.innerHTML=`<h3 style="color:#0b4ea2">${terkunci?"TERKUNCI karena pelanggaran":"Selesai, jawaban terkirim"}</h3>
